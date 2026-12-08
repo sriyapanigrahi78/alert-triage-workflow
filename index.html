@@ -6,609 +6,82 @@
   <title>CloudGuard — Security Alert Triage</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --nav-bg: #111827;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --primary: #7f1d1d;
-      --primary-hover: #991b1b;
-      --primary-soft: #fef2f2;
-      --critical-bg: #fee2e2;
-      --critical-text: #b91c1c;
-      --high-bg: #ffedd5;
-      --high-text: #c2410c;
-      --med-bg: #fef9c3;
-      --med-text: #a16207;
-      --success-bg: #dcfce7;
-      --success-text: #15803d;
-      --note-bg: #fef08a;
-      --note-border: #eab308;
+      --bg: #f8fafc; --surface: #ffffff; --nav-bg: #111827; --border: #e2e8f0;
+      --text-main: #0f172a; --text-muted: #475569; --primary: #7f1d1d; --primary-hover: #991b1b;
+      --note-bg: #fef08a; --note-border: #eab308;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text-main);
-      line-height: 1.5;
-    }
-
-    .navbar {
-      background: var(--nav-bg);
-      color: #ffffff;
-      padding: 0 24px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      border-bottom: 1px solid #1f2937;
-      gap: 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 16px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .brand-badge {
-      background: var(--primary);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-
-    .live-clock-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #1f2937;
-      border: 1px solid #374151;
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      color: #f3f4f6;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 6px #22c55e;
-    }
-
-    .nav-controls {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .step-indicator {
-      display: flex;
-      gap: 6px;
-      font-size: 13px;
-      color: #9ca3af;
-    }
-
-    .step-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .step-pill.active {
-      background: #374151;
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .annotation-toggle {
-      background: var(--note-bg);
-      color: #713f12;
-      border: 1px solid var(--note-border);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .app-layout {
-      display: flex;
-      min-height: calc(100vh - 64px);
-    }
-
-    .sidebar {
-      width: 265px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 24px 20px;
-      flex-shrink: 0;
-    }
-
-    .sidebar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-    }
-
-    .sidebar-title {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-muted);
-    }
-
-    .reset-link {
-      font-size: 12.5px;
-      color: var(--primary);
-      font-weight: 600;
-      cursor: pointer;
-      background: none;
-      border: none;
-    }
-
-    .filter-group {
-      margin-bottom: 18px;
-    }
-
-    .filter-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-
-    .filter-select {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 13.5px;
-      background: #f8fafc;
-      color: var(--text-main);
-      cursor: pointer;
-    }
-
-    .sidebar-summary {
-      margin-top: 24px;
-      padding: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .main-content {
-      flex: 1;
-      padding: 28px 32px;
-      max-width: 1320px;
-    }
-
-    @media (max-width: 960px) {
-      .app-layout { flex-direction: column; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-      .step-indicator { display: none; }
-    }
-
-    .pm-note {
-      display: none;
-      background: var(--note-bg);
-      border-left: 4px solid var(--note-border);
-      padding: 13px 16px;
-      border-radius: 6px;
-      margin-bottom: 20px;
-      font-size: 13.5px;
-      color: #422006;
-    }
-
-    body.show-notes .pm-note {
-      display: block;
-    }
-
-    .pm-note strong {
-      display: block;
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 3px;
-      color: #854d0e;
-    }
-
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .page-title h1 {
-      font-size: 23px;
-      font-weight: 700;
-    }
-
-    .page-title p {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .search-input {
-      padding: 9px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 270px;
-      font-size: 13.5px;
-      background: var(--surface);
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .filter-pill {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-main);
-      cursor: pointer;
-    }
-
-    .filter-pill.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow-x: auto;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    th {
-      background: #f1f5f9;
-      padding: 12px 16px;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border);
-    }
-
-    td {
-      padding: 15px 16px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
-      vertical-align: middle;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tr:hover td {
-      background: #f8fafc;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .badge-critical { background: var(--critical-bg); color: var(--critical-text); }
-    .badge-high { background: var(--high-bg); color: var(--high-text); }
-    .badge-med { background: var(--med-bg); color: var(--med-text); }
-    .badge-resolved { background: var(--success-bg); color: var(--success-text); }
-
-    .impact-tag {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      background: #fff7ed;
-      color: #9a3412;
-      border: 1px solid #fed7aa;
-    }
-
-    .impact-tag.neutral {
-      background: #f1f5f9;
-      color: #475569;
-      border-color: #cbd5e1;
-    }
-
-    .alert-title {
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .alert-sub {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .btn {
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-
-    .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); line-height: 1.5; }
+    .navbar { background: var(--nav-bg); color: #fff; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; }
+    .brand-badge { background: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 12px; text-transform: uppercase; }
+    .live-clock-bar { display: flex; align-items: center; gap: 8px; background: #1f2937; border: 1px solid #374151; padding: 6px 14px; border-radius: 8px; font-size: 13px; color: #f3f4f6; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .nav-controls { display: flex; align-items: center; gap: 12px; }
+    .step-pill { padding: 4px 10px; border-radius: 999px; font-size: 13px; color: #9ca3af; cursor: pointer; }
+    .step-pill.active { background: #374151; color: #fff; font-weight: 600; }
+    .annotation-toggle { background: var(--note-bg); color: #713f12; border: 1px solid var(--note-border); padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .app-layout { display: flex; min-height: calc(100vh - 64px); }
+    .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); padding: 22px 18px; flex-shrink: 0; }
+    .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .sidebar-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .reset-link { font-size: 12.5px; color: var(--primary); font-weight: 600; cursor: pointer; background: none; border: none; }
+    .filter-group { margin-bottom: 16px; }
+    .filter-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .filter-select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13.5px; background: #f8fafc; }
+    .sidebar-summary { margin-top: 20px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; color: var(--text-muted); }
+    .main-content { flex: 1; padding: 26px 30px; max-width: 1300px; }
+    .pm-note { display: none; background: var(--note-bg); border-left: 4px solid var(--note-border); padding: 13px 16px; border-radius: 6px; margin-bottom: 18px; font-size: 13.5px; color: #422006; }
+    body.show-notes .pm-note { display: block; }
+    .pm-note strong { display: block; font-size: 11.5px; text-transform: uppercase; margin-bottom: 3px; color: #854d0e; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+    .page-title h1 { font-size: 22px; font-weight: 700; }
+    .page-title p { font-size: 14px; color: var(--text-muted); }
+    .search-input { padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; width: 260px; font-size: 13.5px; background: var(--surface); }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .filter-pill { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 500; cursor: pointer; }
+    .filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { background: #f1f5f9; padding: 12px 14px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    td { padding: 14px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .badge-critical { background: #fee2e2; color: #b91c1c; }
+    .badge-high { background: #ffedd5; color: #c2410c; }
+    .badge-med { background: #fef9c3; color: #a16207; }
+    .badge-resolved { background: #dcfce7; color: #15803d; }
+    .impact-tag { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 500; background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+    .impact-tag.neutral { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .alert-title { font-weight: 600; }
+    .alert-sub { font-size: 12.5px; color: var(--text-muted); }
+    .btn { padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
+    .btn-primary { background: var(--primary); color: #fff; }
     .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text-main); }
-    .btn-outline:hover { background: #f1f5f9; }
-
     .screen { display: none; }
     .screen.active { display: block; }
-
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--primary);
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-
-    .inv-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .meta-controls { display: flex; gap: 10px; }
-
-    .select-box {
-      padding: 7px 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    .split-grid {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 22px;
-    }
-
-    @media (max-width: 1100px) {
-      .split-grid { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    .panel-title { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
-    .panel-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
-
-    .attack-flow {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 6px 0;
-    }
-
-    .node {
-      flex: 1;
-      min-width: 120px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      border-radius: 8px;
-      padding: 11px;
-      text-align: center;
-      font-size: 12.5px;
-    }
-
-    .node strong {
-      display: block;
-      font-size: 10.5px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .node.target {
-      border-color: #dc2626;
-      background: #fef2f2;
-      color: #991b1b;
-    }
-
-    .arrow { font-weight: 700; color: var(--text-muted); font-size: 16px; }
-
-    .timeline {
-      border-left: 2px solid #cbd5e1;
-      margin-left: 8px;
-      padding-left: 18px;
-    }
-
-    .timeline-item {
-      position: relative;
-      margin-bottom: 14px;
-      font-size: 13.5px;
-    }
-
-    .timeline-item:last-child { margin-bottom: 0; }
-
-    .timeline-item::before {
-      content: "";
-      position: absolute;
-      left: -24px;
-      top: 6px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--primary);
-    }
-
-    .time-stamp {
-      font-weight: 600;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-right: 8px;
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
-    }
-
-    .meta-row:last-of-type { border-bottom: none; margin-bottom: 16px; }
-    .meta-label { color: var(--text-muted); }
-    .meta-val { font-weight: 600; }
-
-    .action-stack { display: flex; flex-direction: column; gap: 10px; }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
+    .back-link { display: inline-block; font-size: 13.5px; font-weight: 600; color: var(--primary); cursor: pointer; margin-bottom: 12px; }
+    .inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .split-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+    @media (max-width: 1000px) { .split-grid { grid-template-columns: 1fr; } .app-layout { flex-direction: column; } .sidebar { width: 100%; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .panel-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .panel-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+    .attack-flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .node { flex: 1; min-width: 115px; border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 8px; padding: 10px; text-align: center; font-size: 12.5px; }
+    .node strong { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; }
+    .node.target { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .timeline { border-left: 2px solid #cbd5e1; margin-left: 8px; padding-left: 16px; }
+    .timeline-item { position: relative; margin-bottom: 12px; font-size: 13.5px; }
+    .timeline-item::before { content: ""; position: absolute; left: -22px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+    .meta-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .meta-row:last-of-type { border-bottom: none; margin-bottom: 14px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      width: 100%;
-      max-width: 660px;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
-
-    .radio-card {
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 12px;
-      cursor: pointer;
-    }
-
-    .radio-card.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .radio-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .cli-box {
-      background: #1e293b;
-      color: #4ade80;
-      font-family: monospace;
-      font-size: 12px;
-      padding: 10px 12px;
-      border-radius: 6px;
-      margin-top: 10px;
-      overflow-x: auto;
-    }
-
-    .form-group { margin-top: 14px; }
-    .form-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
-    .form-group select, .form-group textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 13.5px;
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 20px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
+    .modal { background: var(--surface); width: 100%; max-width: 640px; border-radius: 12px; padding: 22px; max-height: 92vh; overflow-y: auto; }
+    .radio-card { border: 1.5px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
+    .radio-card.selected { border-color: var(--primary); background: #fef2f2; }
+    .cli-box { background: #1e293b; color: #4ade80; font-family: monospace; font-size: 12px; padding: 9px 12px; border-radius: 6px; margin-top: 8px; overflow-x: auto; }
   </style>
 </head>
 <body class="show-notes">
@@ -618,62 +91,55 @@
       <span class="brand-badge">CloudGuard</span>
       <span>Security Alert Inbox</span>
     </div>
-
-    <div class="live-clock-bar" title="Live system clock">
+    <div class="live-clock-bar">
       <span class="live-dot"></span>
-      <span id="liveDateTime">Tue, 08 Dec 2026</span>
+      <span id="liveDateTime">Tue, 08 Dec 2026 • 10:30 PM</span>
     </div>
-
     <div class="nav-controls">
-      <div class="step-indicator">
+      <div>
         <span class="step-pill active" id="pill-1" onclick="showScreen(1)">1. Alert List</span>
         <span class="step-pill" id="pill-2" onclick="openInvestigation(0)">2. Check Details</span>
         <span class="step-pill" id="pill-3" onclick="openModal()">3. Fix & Close</span>
       </div>
-      <button class="annotation-toggle" onclick="toggleNotes()">Show / Hide Design Notes</button>
+      <button type="button" class="annotation-toggle" onclick="document.body.classList.toggle('show-notes')">Show / Hide Design Notes</button>
     </div>
   </nav>
 
   <div class="app-layout">
-
     <aside class="sidebar">
       <div class="sidebar-header">
         <span class="sidebar-title">Filter Alerts</span>
-        <button type="button" class="reset-link" onclick="resetSidebarFilters()">Reset All</button>
+        <button type="button" class="reset-link" onclick="resetAll()">Reset All</button>
       </div>
-
       <div class="filter-group">
-        <label for="providerFilter">Cloud Provider</label>
-        <select id="providerFilter" class="filter-select" autocomplete="off" onchange="applySidebarFilters()">
+        <label>Cloud Provider</label>
+        <select id="providerFilter" class="filter-select" autocomplete="off" onchange="filterRows()">
           <option value="all" selected>All Providers</option>
           <option value="AWS">AWS (Amazon Web Services)</option>
           <option value="GCP">GCP (Google Cloud)</option>
         </select>
       </div>
-
       <div class="filter-group">
-        <label for="envFilter">System Environment</label>
-        <select id="envFilter" class="filter-select" autocomplete="off" onchange="applySidebarFilters()">
+        <label>System Environment</label>
+        <select id="envFilter" class="filter-select" autocomplete="off" onchange="filterRows()">
           <option value="all" selected>All Environments</option>
           <option value="prod">Live Production Only</option>
           <option value="staging">Staging / Testing</option>
           <option value="sandbox">Developer Sandbox</option>
         </select>
       </div>
-
       <div class="filter-group">
-        <label for="severityFilter">Urgency Level</label>
-        <select id="severityFilter" class="filter-select" autocomplete="off" onchange="applySidebarFilters()">
+        <label>Urgency Level</label>
+        <select id="severityFilter" class="filter-select" autocomplete="off" onchange="filterRows()">
           <option value="all" selected>All Urgency Levels</option>
           <option value="CRITICAL">Critical Only</option>
           <option value="HIGH">High Only</option>
           <option value="MEDIUM">Medium & Low</option>
         </select>
       </div>
-
       <div class="filter-group">
-        <label for="teamFilter">Responsible Team</label>
-        <select id="teamFilter" class="filter-select" autocomplete="off" onchange="applySidebarFilters()">
+        <label>Responsible Team</label>
+        <select id="teamFilter" class="filter-select" autocomplete="off" onchange="filterRows()">
           <option value="all" selected>All Teams</option>
           <option value="Payments Team">Payments Team</option>
           <option value="Core Data Team">Core Data Team</option>
@@ -681,14 +147,10 @@
           <option value="Analytics Team">Analytics Team</option>
         </select>
       </div>
-
-      <div class="sidebar-summary" id="filterSummary">
-        Showing all 4 active alerts across your cloud accounts.
-      </div>
+      <div class="sidebar-summary" id="filterSummary">Showing 4 of 4 alerts across your cloud accounts.</div>
     </aside>
 
     <main class="main-content">
-
       <section id="screen-1" class="screen active">
         <div class="pm-note">
           <strong>Why We Designed It This Way — Step 1: Persistent Filters & Live Timestamp Tracking</strong>
@@ -700,14 +162,14 @@
             <h1>Security Alerts to Review</h1>
             <p>Sorted by business impact so live customer systems get fixed first</p>
           </div>
-          <input type="text" class="search-input" id="searchInput" autocomplete="off" placeholder="Search issue or account..." onkeyup="renderTable()" />
+          <input type="text" class="search-input" id="searchInput" autocomplete="off" placeholder="Search issue or account..." onkeyup="filterRows()" />
         </div>
 
         <div class="filter-bar">
-          <button type="button" class="filter-pill active" onclick="setQuickPill('all', this)">All Alerts</button>
-          <button type="button" class="filter-pill" onclick="setQuickPill('prod', this)">Live Production Only</button>
-          <button type="button" class="filter-pill" onclick="setQuickPill('unassigned', this)">Needs Owner</button>
-          <button type="button" class="filter-pill" onclick="setQuickPill('sla', this)">Urgent Deadline</button>
+          <button type="button" class="filter-pill active" onclick="setQuick('all', this)">All Alerts (4)</button>
+          <button type="button" class="filter-pill" onclick="setQuick('prod', this)">Live Production Only (2)</button>
+          <button type="button" class="filter-pill" onclick="setQuick('unassigned', this)">Needs Owner (3)</button>
+          <button type="button" class="filter-pill" onclick="setQuick('sla', this)">Urgent Deadline (2)</button>
         </div>
 
         <div class="card">
@@ -723,7 +185,44 @@
                 <th>Next Step</th>
               </tr>
             </thead>
-            <tbody id="alertTableBody"></tbody>
+            <tbody id="alertTableBody">
+              <tr data-id="0" data-provider="AWS" data-env="prod" data-sev="CRITICAL" data-team="Payments Team" data-unassigned="true" data-sla="true">
+                <td><span class="badge badge-critical" id="badge-0">CRITICAL • 96/100</span></td>
+                <td><div class="alert-title">Unauthorized Admin Access from Outside IP</div><div class="alert-sub">Live Payments Account (AWS-Prod-Core)</div></td>
+                <td style="white-space:nowrap; color:#475569;">Today, 10:16 PM</td>
+                <td><span class="impact-tag">Customer Personal Data</span></td>
+                <td style="color:#b91c1c; font-weight:600; white-space:nowrap;" id="sla-0">42 mins left</td>
+                <td id="owner-0">Unassigned</td>
+                <td><button type="button" class="btn btn-primary" id="btn-0" onclick="openInvestigation(0)">Review →</button></td>
+              </tr>
+              <tr data-id="1" data-provider="AWS" data-env="prod" data-sev="HIGH" data-team="Core Data Team" data-unassigned="true" data-sla="true">
+                <td><span class="badge badge-high" id="badge-1">HIGH • 88/100</span></td>
+                <td><div class="alert-title">Database Backup Accidentally Made Public</div><div class="alert-sub">Live Orders Database (AWS-Prod-Data)</div></td>
+                <td style="white-space:nowrap; color:#475569;">Today, 09:52 PM</td>
+                <td><span class="impact-tag">Visible on Public Internet</span></td>
+                <td style="color:#b91c1c; font-weight:600; white-space:nowrap;" id="sla-1">36 mins left</td>
+                <td id="owner-1">Unassigned</td>
+                <td><button type="button" class="btn btn-primary" id="btn-1" onclick="openInvestigation(1)">Review →</button></td>
+              </tr>
+              <tr data-id="2" data-provider="AWS" data-env="staging" data-sev="MEDIUM" data-team="Platform Team" data-unassigned="false" data-sla="false">
+                <td><span class="badge badge-med" id="badge-2">MEDIUM • 74/100</span></td>
+                <td><div class="alert-title">Master Admin Account Used in Test Environment</div><div class="alert-sub">Internal Testing Account (AWS-Staging)</div></td>
+                <td style="white-space:nowrap; color:#475569;">Today, 09:30 PM</td>
+                <td><span class="impact-tag neutral">Test Data Only (No Customers)</span></td>
+                <td style="color:#475569; white-space:nowrap;" id="sla-2">4 hours left</td>
+                <td id="owner-2">Rohan</td>
+                <td><button type="button" class="btn btn-primary" id="btn-2" onclick="openInvestigation(2)">Review →</button></td>
+              </tr>
+              <tr data-id="3" data-provider="GCP" data-env="sandbox" data-sev="MEDIUM" data-team="Analytics Team" data-unassigned="true" data-sla="false">
+                <td><span class="badge badge-med" id="badge-3">LOW • 62/100</span></td>
+                <td><div class="alert-title">Open Network Port on Developer Sandbox</div><div class="alert-sub">Developer Sandbox (GCP-Sandbox-02)</div></td>
+                <td style="white-space:nowrap; color:#475569;">Today, 08:15 PM</td>
+                <td><span class="impact-tag neutral">Isolated Test Machine</span></td>
+                <td style="color:#475569; white-space:nowrap;" id="sla-3">24 hours left</td>
+                <td id="owner-3">Unassigned</td>
+                <td><button type="button" class="btn btn-primary" id="btn-3" onclick="openInvestigation(3)">Review →</button></td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </section>
@@ -733,27 +232,21 @@
           <strong>Why We Designed It This Way — Step 2: Everything Needed on One Screen</strong>
           Normally, checking one alert requires opening 4 or 5 different cloud tools to trace what happened and find out which team owns the server. Putting the visual path, clean timeline, and team owner side-by-side cuts investigation time in half.
         </div>
-
         <div class="back-link" onclick="showScreen(1)">← Back to Alert List</div>
-
         <div class="inv-header">
           <div>
             <span class="badge badge-critical" id="inv-badge" style="margin-bottom:6px;">CRITICAL • 96/100</span>
-            <h1 id="inv-title" style="font-size:22px;">Unauthorized Admin Access from Outside IP</h1>
+            <h1 id="inv-title" style="font-size:21px;">Unauthorized Admin Access from Outside IP</h1>
           </div>
-          <div class="meta-controls">
-            <select class="select-box" id="inv-status">
-              <option>Status: Reviewing Now</option>
-              <option>Status: New</option>
-              <option>Status: Escalated</option>
+          <div style="display:flex; gap:10px;">
+            <select style="padding:7px 12px; border:1px solid var(--border); border-radius:6px; background:#fff;">
+              <option>Status: Reviewing Now</option><option>Status: New</option><option>Status: Escalated</option>
             </select>
-            <select class="select-box">
-              <option>Owner: Rohan (You)</option>
-              <option>Owner: Unassigned</option>
+            <select style="padding:7px 12px; border:1px solid var(--border); border-radius:6px; background:#fff;">
+              <option>Owner: Rohan (You)</option><option>Owner: Unassigned</option>
             </select>
           </div>
         </div>
-
         <div class="split-grid">
           <div>
             <div class="panel">
@@ -761,48 +254,29 @@
               <div class="panel-sub">Step-by-step path from outside entry point to sensitive files</div>
               <div class="attack-flow" id="inv-graph"></div>
             </div>
-
             <div class="panel">
               <div class="panel-title">Activity Timeline</div>
               <div class="panel-sub">Key actions detected automatically—no manual log search needed</div>
               <div class="timeline" id="inv-timeline"></div>
             </div>
           </div>
-
           <div>
             <div class="panel">
               <div class="panel-title">System & Team Details</div>
               <div class="panel-sub">Context to help decide if this is a real threat or normal work</div>
-              <div class="meta-row">
-                <span class="meta-label">Ticket Received</span>
-                <span class="meta-val" id="inv-received">Today, 10:16 PM</span>
-              </div>
-              <div class="meta-row">
-                <span class="meta-label">Cloud Account</span>
-                <span class="meta-val" id="inv-account">AWS-Prod-Core</span>
-              </div>
-              <div class="meta-row">
-                <span class="meta-label">System Type</span>
-                <span class="meta-val" id="inv-env">Live Customer System</span>
-              </div>
-              <div class="meta-row">
-                <span class="meta-label">Responsible Team</span>
-                <span class="meta-val" id="inv-owner">Payments Team</span>
-              </div>
-              <div class="meta-row">
-                <span class="meta-label">Is This Normal?</span>
-                <span class="meta-val" id="inv-baseline" style="color:#b91c1c;">No — Unknown external IP</span>
-              </div>
-
-              <div class="action-stack">
+              <div class="meta-row"><span style="color:var(--text-muted)">Ticket Received</span><strong id="inv-received">Today, 10:16 PM</strong></div>
+              <div class="meta-row"><span style="color:var(--text-muted)">Cloud Account</span><strong id="inv-account">AWS-Prod-Core</strong></div>
+              <div class="meta-row"><span style="color:var(--text-muted)">System Type</span><strong id="inv-env">Live Customer System</strong></div>
+              <div class="meta-row"><span style="color:var(--text-muted)">Responsible Team</span><strong id="inv-owner">Payments Team</strong></div>
+              <div class="meta-row"><span style="color:var(--text-muted)">Is This Normal?</span><strong id="inv-baseline" style="color:#b91c1c;">No — Unknown external IP</strong></div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
                 <button type="button" class="btn btn-primary" onclick="openModal()">Fix This Issue →</button>
-                <button type="button" class="btn btn-outline" onclick="dismissAlert()">Safe Activity (Dismiss Alert)</button>
+                <button type="button" class="btn btn-outline" onclick="resolveAlert()">Safe Activity (Dismiss Alert)</button>
               </div>
             </div>
           </div>
         </div>
       </section>
-
     </main>
   </div>
 
@@ -812,6 +286,168 @@
         <strong>Why We Designed It This Way — Step 3: Safe Fixes & Learning Loop</strong>
         Engineers hesitate to click "auto-fix" if they don't know what it will change. Showing the exact command before running it builds trust, and asking why the alert happened helps stop false alarms in the future.
       </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:14px;">
+        <h2 style="font-size:18px;">Choose How to Fix & Close This Alert</h2>
+        <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="closeModal()">✕</button>
+      </div>
+      <div class="radio-card selected" id="card-a" onclick="selectPlaybook('a')">
+        <div style="font-weight:600; font-size:14px;">● Stop Access Immediately (Recommended for Urgent Threats)</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">Locks the compromised account session right away. Exact command that will run:</div>
+        <div class="cli-box" id="modal-cli">aws iam put-role-policy --role-name Admin-Exec --policy-name DenyAllSession</div>
+      </div>
+      <div class="radio-card" id="card-b" onclick="selectPlaybook('b')">
+        <div style="font-weight:600; font-size:14px;">○ Send Fix Task to the Owning Team (Create Jira Ticket)</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">Automatically attaches the timeline and fix instructions for the owning team.</div>
+      </div>
+      <div style="margin-top:12px;">
+        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">What Caused This Alert? *</label>
+        <select style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px;">
+          <option>Real Security Threat — Access Blocked</option>
+          <option>Accidental Setup Mistake — Sent to Team to Fix</option>
+          <option>Normal Developer Work (False Alarm)</option>
+        </select>
+      </div>
+      <div style="margin-top:12px;">
+        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Quick Note for the Audit Log *</label>
+        <textarea rows="2" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px;">Blocked suspicious session immediately and notified owning team on-call.</textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="resolveAlert()">Run Fix & Close Alert</button>
+      </div>
+    </div>
+  </div>
 
-      <div class="modal-header">
-        <h2 style="font-size:18
+  <script>
+    var details = [
+      {
+        score: "CRITICAL • 96/100", badge: "badge-critical", title: "Unauthorized Admin Access from Outside IP",
+        received: "Today, 10:16 PM", account: "AWS-Prod-Core", env: "Live Customer System", owner: "Payments Team",
+        baseline: "No — Unknown external IP", cli: "aws iam put-role-policy --role-name Admin-Exec --policy-name DenyAllSession",
+        nodes: [["1. Outside Entry","Unknown IP (185.22.x.x)",0],["2. Server Entered","Web Server (web-prod-04)",0],["3. Permission Gained","Full Admin Role",0],["4. Data Reached","Customer PII Storage",1]],
+        events: [["10:14 PM","Someone logged into the web server from an unknown IP address (185.22.x.x)."],["10:15 PM","That session upgraded itself to full Administrator permissions."],["10:16 PM","Files were read from the customer personal data folder (customer-pii-prod)."]]
+      },
+      {
+        score: "HIGH • 88/100", badge: "badge-high", title: "Database Backup Accidentally Made Public",
+        received: "Today, 09:52 PM", account: "AWS-Prod-Data", env: "Live Customer System", owner: "Core Data Team",
+        baseline: "No — Violates privacy rule", cli: "aws rds modify-db-snapshot-attribute --db-snapshot-identifier prod-snap-09 --attribute-name restore --values-to-remove all",
+        nodes: [["1. Script","Deploy Bot (ci-deploy)",0],["2. Change","Backup Sharing = Public",0],["3. Risk","Publicly Accessible",1]],
+        events: [["09:50 PM","A daily backup of the live orders database was created."],["09:52 PM","Backup sharing permissions were accidentally set to Public."]]
+      },
+      {
+        score: "MEDIUM • 74/100", badge: "badge-med", title: "Master Admin Account Used in Test Environment",
+        received: "Today, 09:30 PM", account: "AWS-Staging", env: "Internal Test System", owner: "Platform Team",
+        baseline: "Likely safe — Office VPN", cli: "aws iam create-virtual-mfa-device --virtual-mfa-device-name RootEnforce",
+        nodes: [["1. Location","Office VPN (10.24.1.8)",0],["2. Account","Master Admin Login",0],["3. System","Staging Test Servers",0]],
+        events: [["09:30 PM","Master admin credentials were used to sign in from the office network."]]
+      },
+      {
+        score: "LOW • 62/100", badge: "badge-med", title: "Open Network Port on Developer Sandbox",
+        received: "Today, 08:15 PM", account: "GCP-Sandbox-02", env: "Developer Sandbox", owner: "Analytics Team",
+        baseline: "Common in dev testing", cli: "gcloud compute firewall-rules update allow-ssh --source-ranges=10.0.0.0/8",
+        nodes: [["1. Rule","Open Port 22",0],["2. Machine","Test Notebook VM",0]],
+        events: [["08:15 PM","A developer opened remote login access on a temporary test machine."]]
+      }
+    ];
+    var quickMode = "all", activeId = 0;
+
+    function tickClock() {
+      var d = new Date();
+      document.getElementById("liveDateTime").textContent =
+        d.toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short", year: "numeric" }) +
+        " • " + d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    }
+
+    function setQuick(mode, btn) {
+      quickMode = mode;
+      document.querySelectorAll(".filter-pill").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      filterRows();
+    }
+
+    function resetAll() {
+      document.getElementById("providerFilter").value = "all";
+      document.getElementById("envFilter").value = "all";
+      document.getElementById("severityFilter").value = "all";
+      document.getElementById("teamFilter").value = "all";
+      document.getElementById("searchInput").value = "";
+      quickMode = "all";
+      document.querySelectorAll(".filter-pill").forEach(function(b, i) { b.classList.toggle("active", i === 0); });
+      filterRows();
+    }
+
+    function filterRows() {
+      showScreen(1);
+      var q = document.getElementById("searchInput").value.toLowerCase();
+      var p = document.getElementById("providerFilter").value;
+      var e = document.getElementById("envFilter").value;
+      var s = document.getElementById("severityFilter").value;
+      var t = document.getElementById("teamFilter").value;
+      var rows = document.querySelectorAll("#alertTableBody tr");
+      var shown = 0;
+      rows.forEach(function(row) {
+        var match = row.textContent.toLowerCase().indexOf(q) > -1 &&
+          (p === "all" || row.dataset.provider === p) &&
+          (e === "all" || row.dataset.env === e) &&
+          (s === "all" || row.dataset.sev === s) &&
+          (t === "all" || row.dataset.team === t) &&
+          (quickMode === "all" || (quickMode === "prod" && row.dataset.env === "prod") ||
+           (quickMode === "unassigned" && row.dataset.unassigned === "true") ||
+           (quickMode === "sla" && row.dataset.sla === "true"));
+        row.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      document.getElementById("filterSummary").textContent = "Showing " + shown + " of 4 alerts across your cloud accounts.";
+    }
+
+    function showScreen(n) {
+      document.getElementById("screen-1").classList.toggle("active", n === 1);
+      document.getElementById("screen-2").classList.toggle("active", n === 2);
+      document.getElementById("pill-1").classList.toggle("active", n === 1);
+      document.getElementById("pill-2").classList.toggle("active", n === 2);
+    }
+
+    function openInvestigation(id) {
+      activeId = id;
+      var d = details[id];
+      document.getElementById("inv-badge").textContent = d.score;
+      document.getElementById("inv-badge").className = "badge " + d.badge;
+      document.getElementById("inv-title").textContent = d.title;
+      document.getElementById("inv-received").textContent = d.received;
+      document.getElementById("inv-account").textContent = d.account;
+      document.getElementById("inv-env").textContent = d.env;
+      document.getElementById("inv-owner").textContent = d.owner;
+      document.getElementById("inv-baseline").textContent = d.baseline;
+      document.getElementById("modal-cli").textContent = d.cli;
+      document.getElementById("inv-graph").innerHTML = d.nodes.map(function(n, i) {
+        return '<div class="node ' + (n[2] ? 'target' : '') + '"><strong>' + n[0] + '</strong><div>' + n[1] + '</div></div>' + (i < d.nodes.length - 1 ? '<span>→</span>' : '');
+      }).join("");
+      document.getElementById("inv-timeline").innerHTML = d.events.map(function(ev) {
+        return '<div class="timeline-item"><strong>' + ev[0] + '</strong> ' + ev[1] + '</div>';
+      }).join("");
+      showScreen(2);
+    }
+
+    function openModal() { document.getElementById("remediationModal").classList.add("open"); }
+    function closeModal() { document.getElementById("remediationModal").classList.remove("open"); }
+    function selectPlaybook(c) {
+      document.getElementById("card-a").classList.toggle("selected", c === "a");
+      document.getElementById("card-b").classList.toggle("selected", c === "b");
+    }
+    function resolveAlert() {
+      document.getElementById("badge-" + activeId).textContent = "✓ FIXED";
+      document.getElementById("badge-" + activeId).className = "badge badge-resolved";
+      document.getElementById("sla-" + activeId).textContent = "Done";
+      document.getElementById("owner-" + activeId).textContent = "Rohan";
+      document.getElementById("btn-" + activeId).textContent = "View Summary";
+      document.getElementById("btn-" + activeId).className = "btn btn-outline";
+      closeModal();
+      showScreen(1);
+    }
+
+    tickClock();
+    setInterval(tickClock, 1000);
+    window.addEventListener("load", resetAll);
+  </script>
+</body>
+</html>
