@@ -1,1 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudGuard SecOps — Alert Triage Workflow Prototype</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --nav-bg: #111827;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #7f1d1d;
+      --primary-hover: #991b1b;
+      --primary-soft: #fef2f2;
+      --critical-bg: #fee2e2;
+      --critical-text: #b91c1c;
+      --high-bg: #ffedd5;
+      --high-text: #c2410c;
+      --med-bg: #fef9c3;
+      --med-text: #a16207;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --note-bg: #fef08a;
+      --note-border: #eab308;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    /* Top Nav */
+    .navbar {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .step-indicator {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .step-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .step-pill.active {
+      background: #374151;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .annotation-toggle {
+      background: var(--note-bg);
+      color: #713f12;
+      border: 1px solid var(--note-border);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .annotation-toggle:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 32px auto;
+      padding: 0 24px;
+    }
+
+    /* PM Sticky Note Callout */
+    .pm-note {
+      display: none;
+      background: var(--note-bg);
+      border-left: 4px solid var(--note-border);
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      font-size: 13.5px;
+      color: #422006;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    body.show-notes .pm-note {
+      display: block;
+    }
+
+    .pm-note strong {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      color: #854d0e;
+    }
+
+    /* Header & Filters */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .page-title h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .page-title p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .search-input {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 280px;
+      font-size: 14px;
+      background: var(--surface);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Table */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      padding: 12px 16px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-critical { background: var(--critical-bg); color: var(--critical-text); }
+    .badge-high { background: var(--high-bg); color: var(--high-text); }
+    .badge-med { background: var(--med-bg); color: var(--med-text); }
+    .badge-resolved { background: var(--success-bg); color: var(--success-text); }
+
+    .blast-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+    }
+
+    .blast-tag.neutral {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .alert-title {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .alert-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    /* Screen 2: Investigation Split View */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .meta-controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    .select-box {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text-main);
+    }
+
+    /* Attack Path Graph */
+    .attack-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+    }
+
+    .node {
+      flex: 1;
+      min-width: 130px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12.5px;
+    }
+
+    .node strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .node.target {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .arrow {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 18px;
+    }
+
+    /* Timeline */
+    .timeline {
+      border-left: 2px solid #cbd5e1;
+      margin-left: 8px;
+      padding-left: 18px;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .time-stamp {
+      font-family: monospace;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-right: 8px;
+    }
+
+    /* Metadata list */
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .meta-row:last-of-type {
+      border-bottom: none;
+      margin-bottom: 16px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+    }
+
+    .meta-val {
+      font-weight: 600;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Screen 3: Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 680px;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .radio-card {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .radio-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .radio-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .cli-box {
+      background: #1e293b;
+      color: #4ade80;
+      font-family: monospace;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+
+    .form-group {
+      margin-top: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13.5px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body class="show-notes">
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <div class="brand">
+      <span class="brand-badge">CloudGuard</span>
+      <span>SecOps Alert Triage</span>
+    </div>
+    <div class="nav-controls">
+      <div class="step-indicator">
+        <span class="step-pill active" id="pill-1" onclick="showScreen(1)">1. Triage Queue</span>
+        <span class="step-pill" id="pill-2" onclick="openInvestigation(0)">2. Investigation</span>
+        <span class="step-pill" id="pill-3" onclick="openModal()">3. Remediation</span>
+      </div>
+      <button class="annotation-toggle" onclick="toggleNotes()">Toggle PM Annotations</button>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- SCREEN 1: SMART TRIAGE QUEUE -->
+    <section id="screen-1" class="screen active">
+      <div class="pm-note">
+        <strong>PM Design Rationale — Screen 1 (Risk-First Queue)</strong>
+        Traditional chronological alert feeds cause severe alert fatigue. Ranking alerts by a Composite Risk Score (Severity + Production Tier + Public Exposure) and surfacing Blast Radius tags upfront lets engineers immediately isolate real threats over noisy dev/staging alerts.
+      </div>
+
+      <div class="page-header">
+        <div class="page-title">
+          <h1>Security Alert Triage Queue</h1>
+          <p>Prioritized by composite risk score, production exposure, and SLA urgency</p>
+        </div>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search alert, account, or vector..." onkeyup="renderTable()" />
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-pill active" onclick="setFilter('all', this)">All Alerts (4)</button>
+        <button class="filter-pill" onclick="setFilter('prod', this)">Prod Only (2)</button>
+        <button class="filter-pill" onclick="setFilter('unassigned', this)">Unassigned (3)</button>
+        <button class="filter-pill" onclick="setFilter('sla', this)">SLA At Risk (2)</button>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Risk Score</th>
+              <th>Alert & Environment</th>
+              <th>Blast Radius</th>
+              <th>SLA Timer</th>
+              <th>Assignee</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="alertTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: INVESTIGATION WORKSPACE -->
+    <section id="screen-2" class="screen">
+      <div class="pm-note">
+        <strong>PM Design Rationale — Screen 2 (Zero Context Switching)</strong>
+        Security engineers spend ~60% of triage time jumping across AWS CloudTrail, IAM, and Slack to verify blast radius and asset ownership. Consolidating the visual Attack Path, correlated timeline, and Team Owner into a single split-screen cuts investigation time in half.
+      </div>
+
+      <div class="back-link" onclick="showScreen(1)">← Back to Triage Queue</div>
+
+      <div class="inv-header">
+        <div>
+          <span class="badge badge-critical" id="inv-badge" style="margin-bottom:6px;">96 • CRITICAL</span>
+          <h1 id="inv-title" style="font-size:22px;">IAM Role Privilege Escalation via AssumeRole</h1>
+        </div>
+        <div class="meta-controls">
+          <select class="select-box" id="inv-status">
+            <option>Status: In Progress</option>
+            <option>Status: Open</option>
+            <option>Status: Escalated</option>
+          </select>
+          <select class="select-box">
+            <option>Assignee: Rohan (You)</option>
+            <option>Assignee: Unassigned</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <div class="panel">
+            <div class="panel-title">Attack Path & Blast Radius</div>
+            <div class="attack-flow" id="inv-graph"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Correlated CloudTrail Events (Auto-Enriched)</div>
+            <div class="timeline" id="inv-timeline"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-title">Asset & Threat Intelligence Summary</div>
+            <div class="meta-row">
+              <span class="meta-label">Cloud Account</span>
+              <span class="meta-val" id="inv-account">AWS-Prod-Core</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Environment Tier</span>
+              <span class="meta-val" id="inv-env">Production (Tier-1)</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Owner Team</span>
+              <span class="meta-val" id="inv-owner">Payments-Backend</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Historical Baseline</span>
+              <span class="meta-val" id="inv-baseline" style="color:#b91c1c;">First-time IP access (Anomalous)</span>
+            </div>
+
+            <div class="action-stack">
+              <button class="btn btn-primary" onclick="openModal()">Proceed to Remediation →</button>
+              <button class="btn btn-outline" onclick="dismissAlert()">Dismiss as False Positive</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- SCREEN 3: GUIDED REMEDIATION MODAL -->
+  <div class="modal-backdrop" id="remediationModal">
+    <div class="modal">
+      <div class="pm-note" style="margin-bottom:14px;">
+        <strong>PM Design Rationale — Screen 3 (Safe Containment & Feedback Loop)</strong>
+        Providing one-click containment with a transparent AWS CLI preview builds engineer trust, while mandatory Root Cause classification feeds structured data back into suppression rules to reduce future false positives.
+      </div>
+
+      <div class="modal-header">
+        <h2 style="font-size:18px;">Remediate & Resolve Alert</h2>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeModal()">✕</button>
+      </div>
+
+      <div style="font-size:13px; font-weight:700; margin-bottom:10px;">1. Select Containment Playbook</div>
+
+      <div class="radio-card selected" id="card-a" onclick="selectPlaybook('a')">
+        <div class="radio-header">
+          <input type="radio" name="playbook" checked />
+          <span>Immediate Containment: Revoke IAM Session & Isolate EC2 (Recommended)</span>
+        </div>
+        <div class="cli-box" id="modal-cli">aws iam put-role-policy --role-name Admin-Exec --policy-name DenyAllSession</div>
+      </div>
+
+      <div class="radio-card" id="card-b" onclick="selectPlaybook('b')">
+        <div class="radio-header">
+          <input type="radio" name="playbook" />
+          <span>Delegate Fix: Create High-Priority Jira Ticket for Asset Owner</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-top:6px; margin-left:22px;">
+          Auto-attaches CloudTrail logs, attack path snapshot, and Terraform remediation snippet.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label>2. Root Cause Classification *</label>
+        <select id="rootCauseSelect">
+          <option>True Threat — Contained</option>
+          <option>Cloud Misconfiguration — Ticket Assigned</option>
+          <option>Expected Dev Activity / False Positive</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>3. Resolution & Audit Notes *</label>
+        <textarea rows="2" id="resolutionNotes">Revoked compromised IAM session and notified Payments-Backend on-call to rotate instance credentials.</textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="resolveAlert()">Execute & Resolve Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const alerts = [
+      {
+        id: 0,
+        score: "96 • CRITICAL",
+        badgeClass: "badge-critical",
+        title: "IAM Role Privilege Escalation via AssumeRole",
+        sub: "AWS-Prod-Core • GuardDuty",
+        blast: "Access to S3 Prod PII",
+        blastNeutral: false,
+        sla: "18m ago (42m left)",
+        slaRisk: true,
+        env: "prod",
+        assignee: "Unassigned",
+        status: "Open",
+        account: "AWS-Prod-Core",
+        envTier: "Production (Tier-1)",
+        owner: "Payments-Backend",
+        baseline: "First-time IP access (Anomalous)",
+        cli: "aws iam put-role-policy --role-name Admin-Exec --policy-name DenyAllSession",
+        nodes: [
+          { label: "Entry Point", val: "External IP: 185.22.x.x", target: false },
+          { label: "Compromised Host", val: "EC2: web-prod-04", target: false },
+          { label: "Escalated Identity", val: "IAM Role: Admin-Exec", target: false },
+          { label: "Sensitive Target", val: "S3: customer-pii-prod", target: true }
+        ],
+        events: [
+          { time: "10:14 AM", desc: "AssumeRole invoked from external IP 185.22.x.x" },
+          { time: "10:15 AM", desc: "AttachRolePolicy (AdministratorAccess) executed" },
+          { time: "10:16 AM", desc: "GetObject called on bucket customer-pii-prod" }
+        ]
+      },
+      {
+        id: 1,
+        score: "88 • HIGH",
+        badgeClass: "badge-high",
+        title: "Publicly Exposed RDS Database Snapshot",
+        sub: "AWS-Prod-Data • AWS Config",
+        blast: "Public Internet Exposure",
+        blastNeutral: false,
+        sla: "24m ago (36m left)",
+        slaRisk: true,
+        env: "prod",
+        assignee: "Unassigned",
+        status: "Open",
+        account: "AWS-Prod-Data",
+        envTier: "Production (Tier-1)",
+        owner: "Core-Data-Platform",
+        baseline: "Policy violation (CIS 2.3.1)",
+        cli: "aws rds modify-db-snapshot-attribute --db-snapshot-identifier prod-snap-09 --attribute-name restore --values-to-remove all",
+        nodes: [
+          { label: "Actor", val: "IAM User: ci-deploy-bot", target: false },
+          { label: "Action", val: "ModifyDBSnapshotAttribute", target: false },
+          { label: "Exposure", val: "0.0.0.0/0 Public", target: true }
+        ],
+        events: [
+          { time: "09:50 AM", desc: "CreateDBSnapshot triggered for orders-db-prod" },
+          { time: "09:52 AM", desc: "Snapshot restore permission set to 'all'" }
+        ]
+      },
+      {
+        id: 2,
+        score: "74 • MEDIUM",
+        badgeClass: "badge-med",
+        title: "Unusual Root API Call in Staging",
+        sub: "AWS-Staging-Core • GuardDuty",
+        blast: "Internal Staging Only",
+        blastNeutral: true,
+        sla: "45m ago",
+        slaRisk: false,
+        env: "staging",
+        assignee: "Rohan",
+        status: "Open",
+        account: "AWS-Staging-Core",
+        envTier: "Staging (Non-Prod)",
+        owner: "Platform-Infra",
+        baseline: "Known corporate VPN IP",
+        cli: "aws iam create-virtual-mfa-device --virtual-mfa-device-name RootEnforce",
+        nodes: [
+          { label: "Source", val: "Corp VPN: 10.24.1.8", target: false },
+          { label: "Identity", val: "Root Account", target: false },
+          { label: "Scope", val: "Staging VPC", target: false }
+        ],
+        events: [
+          { time: "09:30 AM", desc: "ConsoleLogin succeeded for Root user in Staging" }
+        ]
+      },
+      {
+        id: 3,
+        score: "62 • MEDIUM",
+        badgeClass: "badge-med",
+        title: "Over-Permissive Security Group Ingress (Port 22)",
+        sub: "GCP-Sandbox-02 • SCC",
+        blast: "Isolated Sandbox VM",
+        blastNeutral: true,
+        sla: "2h ago",
+        slaRisk: false,
+        env: "sandbox",
+        assignee: "Unassigned",
+        status: "Open",
+        account: "GCP-Sandbox-02",
+        envTier: "Sandbox (Dev)",
+        owner: "ML-Experiments",
+        baseline: "Frequent dev sandbox churn",
+        cli: "gcloud compute firewall-rules update allow-ssh --source-ranges=10.0.0.0/8",
+        nodes: [
+          { label: "Rule", val: "fw-allow-ssh-all", target: false },
+          { label: "Target", val: "VM: test-notebook-01", target: false }
+        ],
+        events: [
+          { time: "08:15 AM", desc: "Firewall rule created allowing 0.0.0.0/0 on TCP:22" }
+        ]
+      }
+    ];
+
+    let currentFilter = "all";
+    let activeAlertIndex = 0;
+
+    function toggleNotes() {
+      document.body.classList.toggle("show-notes");
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderTable();
+    }
+
+    function renderTable() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const tbody = document.getElementById("alertTableBody");
+      tbody.innerHTML = "";
+
+      const filtered = alerts.filter(a => {
+        const matchesSearch = a.title.toLowerCase().includes(query) || a.sub.toLowerCase().includes(query);
+        if (!matchesSearch) return false;
+        if (currentFilter === "prod") return a.env === "prod";
+        if (currentFilter === "unassigned") return a.assignee === "Unassigned";
+        if (currentFilter === "sla") return a.slaRisk;
+        return true;
+      });
+
+      filtered.forEach(a => {
+        const isResolved = a.status === "Resolved";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="badge ${isResolved ? 'badge-resolved' : a.badgeClass}">${isResolved ? '✓ RESOLVED' : a.score}</span></td>
+          <td>
+            <div class="alert-title">${a.title}</div>
+            <div class="alert-sub">${a.sub}</div>
+          </td>
+          <td><span class="blast-tag ${a.blastNeutral ? 'neutral' : ''}">${a.blast}</span></td>
+          <td style="font-size:13px; color:${a.slaRisk && !isResolved ? '#b91c1c' : '#64748b'}; font-weight:${a.slaRisk ? '600' : '400'};">
+            ${isResolved ? 'Closed' : a.sla}
+          </td>
+          <td style="font-size:13.5px;">${a.assignee}</td>
+          <td>
+            <button class="btn ${isResolved ? 'btn-outline' : 'btn-primary'}" onclick="openInvestigation(${a.id})">
+              ${isResolved ? 'View Audit' : 'Investigate →'}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showScreen(num) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(`screen-${num}`).classList.add("active");
+      document.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active"));
+      document.getElementById(`pill-${num}`).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function openInvestigation(index) {
+      activeAlertIndex = index;
+      const a = alerts[index];
+      document.getElementById("inv-badge").textContent = a.status === "Resolved" ? "✓ RESOLVED" : a.score;
+      document.getElementById("inv-badge").className = `badge ${a.status === "Resolved" ? "badge-resolved" : a.badgeClass}`;
+      document.getElementById("inv-title").textContent = a.title;
+      document.getElementById("inv-account").textContent = a.account;
+      document.getElementById("inv-env").textContent = a.envTier;
+      document.getElementById("inv-owner").textContent = a.owner;
+      document.getElementById("inv-baseline").textContent = a.baseline;
+      document.getElementById("modal-cli").textContent = a.cli;
+
+      const graphHtml = a.nodes.map((n, i) => `
+        <div class="node ${n.target ? 'target' : ''}">
+          <strong>${n.label}</strong>
+          <div>${n.val}</div>
+        </div>
+        ${i < a.nodes.length - 1 ? '<div class="arrow">→</div>' : ''}
+      `).join("");
+      document.getElementById("inv-graph").innerHTML = graphHtml;
+
+      const timelineHtml = a.events.map(e => `
+        <div class="timeline-item">
+          <span class="time-stamp">${e.time}</span>
+          <span>${e.desc}</span>
+        </div>
+      `).join("");
+      document.getElementById("inv-timeline").innerHTML = timelineHtml;
+
+      showScreen(2);
+    }
+
+    function openModal() {
+      document.getElementById("remediationModal").classList.add("open");
+      document.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active"));
+      document.getElementById("pill-3").classList.add("active");
+    }
+
+    function closeModal() {
+      document.getElementById("remediationModal").classList.remove("open");
+      document.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active"));
+      document.getElementById("pill-2").classList.add("active");
+    }
+
+    function selectPlaybook(choice) {
+      document.getElementById("card-a").classList.toggle("selected", choice === "a");
+      document.getElementById("card-b").classList.toggle("selected", choice === "b");
+      document.querySelectorAll('input[name="playbook"]')[choice === "a" ? 0 : 1].checked = true;
+    }
+
+    function resolveAlert() {
+      alerts[activeAlertIndex].status = "Resolved";
+      alerts[activeAlertIndex].assignee = "Rohan";
+      closeModal();
+      renderTable();
+      showScreen(1);
+    }
+
+    function dismissAlert() {
+      alerts[activeAlertIndex].status = "Resolved";
+      alerts[activeAlertIndex].assignee = "Rohan";
+      renderTable();
+      showScreen(1);
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
