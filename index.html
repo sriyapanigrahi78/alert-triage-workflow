@@ -40,7 +40,6 @@
       line-height: 1.5;
     }
 
-    /* Top Nav */
     .navbar {
       background: var(--nav-bg);
       color: #ffffff;
@@ -74,7 +73,6 @@
       text-transform: uppercase;
     }
 
-    /* Real-Time Clock Pill */
     .live-clock-bar {
       display: flex;
       align-items: center;
@@ -84,8 +82,9 @@
       padding: 6px 14px;
       border-radius: 8px;
       font-size: 13px;
-      color: #e5e7eb;
+      color: #f3f4f6;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .live-dot {
@@ -113,7 +112,6 @@
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.15s;
       white-space: nowrap;
     }
 
@@ -135,7 +133,6 @@
       white-space: nowrap;
     }
 
-    /* App Shell with Left Filter Sidebar */
     .app-layout {
       display: flex;
       min-height: calc(100vh - 64px);
@@ -196,12 +193,6 @@
       cursor: pointer;
     }
 
-    .filter-select:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: #ffffff;
-    }
-
     .sidebar-summary {
       margin-top: 24px;
       padding: 12px;
@@ -219,20 +210,11 @@
     }
 
     @media (max-width: 960px) {
-      .app-layout {
-        flex-direction: column;
-      }
-      .sidebar {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .step-indicator {
-        display: none;
-      }
+      .app-layout { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .step-indicator { display: none; }
     }
 
-    /* Design Note Callout */
     .pm-note {
       display: none;
       background: var(--note-bg);
@@ -257,7 +239,6 @@
       color: #854d0e;
     }
 
-    /* Header & Quick Pills */
     .page-header {
       display: flex;
       justify-content: space-between;
@@ -311,7 +292,6 @@
       border-color: var(--primary);
     }
 
-    /* Table */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -404,33 +384,13 @@
       white-space: nowrap;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text-main); }
+    .btn-outline:hover { background: #f1f5f9; }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-outline {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text-main);
-    }
-
-    .btn-outline:hover {
-      background: #f1f5f9;
-    }
-
-    /* Screen 2 */
-    .screen {
-      display: none;
-    }
-
-    .screen.active {
-      display: block;
-    }
+    .screen { display: none; }
+    .screen.active { display: block; }
 
     .back-link {
       display: inline-flex;
@@ -452,10 +412,7 @@
       gap: 16px;
     }
 
-    .meta-controls {
-      display: flex;
-      gap: 10px;
-    }
+    .meta-controls { display: flex; gap: 10px; }
 
     .select-box {
       padding: 7px 12px;
@@ -473,9 +430,7 @@
     }
 
     @media (max-width: 1100px) {
-      .split-grid {
-        grid-template-columns: 1fr;
-      }
+      .split-grid { grid-template-columns: 1fr; }
     }
 
     .panel {
@@ -486,17 +441,8 @@
       margin-bottom: 20px;
     }
 
-    .panel-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .panel-sub {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
+    .panel-title { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+    .panel-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
 
     .attack-flow {
       display: flex;
@@ -532,11 +478,7 @@
       color: #991b1b;
     }
 
-    .arrow {
-      font-weight: 700;
-      color: var(--text-muted);
-      font-size: 16px;
-    }
+    .arrow { font-weight: 700; color: var(--text-muted); font-size: 16px; }
 
     .timeline {
       border-left: 2px solid #cbd5e1;
@@ -550,9 +492,7 @@
       font-size: 13.5px;
     }
 
-    .timeline-item:last-child {
-      margin-bottom: 0;
-    }
+    .timeline-item:last-child { margin-bottom: 0; }
 
     .timeline-item::before {
       content: "";
@@ -580,26 +520,12 @@
       font-size: 13.5px;
     }
 
-    .meta-row:last-of-type {
-      border-bottom: none;
-      margin-bottom: 16px;
-    }
+    .meta-row:last-of-type { border-bottom: none; margin-bottom: 16px; }
+    .meta-label { color: var(--text-muted); }
+    .meta-val { font-weight: 600; }
 
-    .meta-label {
-      color: var(--text-muted);
-    }
+    .action-stack { display: flex; flex-direction: column; gap: 10px; }
 
-    .meta-val {
-      font-weight: 600;
-    }
-
-    .action-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    /* Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -611,9 +537,7 @@
       padding: 20px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       background: var(--surface);
@@ -667,19 +591,9 @@
       overflow-x: auto;
     }
 
-    .form-group {
-      margin-top: 14px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 13.5px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .form-group select,
-    .form-group textarea {
+    .form-group { margin-top: 14px; }
+    .form-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+    .form-group select, .form-group textarea {
       width: 100%;
       padding: 9px 12px;
       border: 1px solid var(--border);
@@ -705,10 +619,9 @@
       <span>Security Alert Inbox</span>
     </div>
 
-    <!-- Real-Time Date & Clock -->
-    <div class="live-clock-bar" title="Live system clock for ticket arrival tracking">
+    <div class="live-clock-bar" title="Live system clock">
       <span class="live-dot"></span>
-      <span id="liveDateTime">Loading live time...</span>
+      <span id="liveDateTime">Tue, 08 Dec 2026</span>
     </div>
 
     <div class="nav-controls">
@@ -723,17 +636,16 @@
 
   <div class="app-layout">
 
-    <!-- LEFT FILTER SIDEBAR -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <span class="sidebar-title">Filter Alerts</span>
-        <button class="reset-link" onclick="resetSidebarFilters()">Reset All</button>
+        <button type="button" class="reset-link" onclick="resetSidebarFilters()">Reset All</button>
       </div>
 
       <div class="filter-group">
         <label for="providerFilter">Cloud Provider</label>
-        <select id="providerFilter" class="filter-select" onchange="applySidebarFilters()">
-          <option value="all">All Providers</option>
+        <select id="providerFilter" class="filter-select" autocomplete="off" onchange="applySidebarFilters()">
+          <option value="all" selected>All Providers</option>
           <option value="AWS">AWS (Amazon Web Services)</option>
           <option value="GCP">GCP (Google Cloud)</option>
         </select>
@@ -741,8 +653,8 @@
 
       <div class="filter-group">
         <label for="envFilter">System Environment</label>
-        <select id="envFilter" class="filter-select" onchange="applySidebarFilters()">
-          <option value="all">All Environments</option>
+        <select id="envFilter" class="filter-select" autocomplete="off" onchange="applySidebarFilters()">
+          <option value="all" selected>All Environments</option>
           <option value="prod">Live Production Only</option>
           <option value="staging">Staging / Testing</option>
           <option value="sandbox">Developer Sandbox</option>
@@ -751,8 +663,8 @@
 
       <div class="filter-group">
         <label for="severityFilter">Urgency Level</label>
-        <select id="severityFilter" class="filter-select" onchange="applySidebarFilters()">
-          <option value="all">All Urgency Levels</option>
+        <select id="severityFilter" class="filter-select" autocomplete="off" onchange="applySidebarFilters()">
+          <option value="all" selected>All Urgency Levels</option>
           <option value="CRITICAL">Critical Only</option>
           <option value="HIGH">High Only</option>
           <option value="MEDIUM">Medium & Low</option>
@@ -761,8 +673,8 @@
 
       <div class="filter-group">
         <label for="teamFilter">Responsible Team</label>
-        <select id="teamFilter" class="filter-select" onchange="applySidebarFilters()">
-          <option value="all">All Teams</option>
+        <select id="teamFilter" class="filter-select" autocomplete="off" onchange="applySidebarFilters()">
+          <option value="all" selected>All Teams</option>
           <option value="Payments Team">Payments Team</option>
           <option value="Core Data Team">Core Data Team</option>
           <option value="Platform Team">Platform Team</option>
@@ -775,10 +687,8 @@
       </div>
     </aside>
 
-    <!-- MAIN WORKSPACE -->
     <main class="main-content">
 
-      <!-- SCREEN 1 -->
       <section id="screen-1" class="screen active">
         <div class="pm-note">
           <strong>Why We Designed It This Way — Step 1: Persistent Filters & Live Timestamp Tracking</strong>
@@ -790,14 +700,14 @@
             <h1>Security Alerts to Review</h1>
             <p>Sorted by business impact so live customer systems get fixed first</p>
           </div>
-          <input type="text" class="search-input" id="searchInput" placeholder="Search issue or account..." onkeyup="renderTable()" />
+          <input type="text" class="search-input" id="searchInput" autocomplete="off" placeholder="Search issue or account..." onkeyup="renderTable()" />
         </div>
 
         <div class="filter-bar">
-          <button class="filter-pill active" onclick="setQuickPill('all', this)">All Alerts</button>
-          <button class="filter-pill" onclick="setQuickPill('prod', this)">Live Production Only</button>
-          <button class="filter-pill" onclick="setQuickPill('unassigned', this)">Needs Owner</button>
-          <button class="filter-pill" onclick="setQuickPill('sla', this)">Urgent Deadline</button>
+          <button type="button" class="filter-pill active" onclick="setQuickPill('all', this)">All Alerts</button>
+          <button type="button" class="filter-pill" onclick="setQuickPill('prod', this)">Live Production Only</button>
+          <button type="button" class="filter-pill" onclick="setQuickPill('unassigned', this)">Needs Owner</button>
+          <button type="button" class="filter-pill" onclick="setQuickPill('sla', this)">Urgent Deadline</button>
         </div>
 
         <div class="card">
@@ -818,7 +728,6 @@
         </div>
       </section>
 
-      <!-- SCREEN 2 -->
       <section id="screen-2" class="screen">
         <div class="pm-note">
           <strong>Why We Designed It This Way — Step 2: Everything Needed on One Screen</strong>
@@ -866,7 +775,7 @@
               <div class="panel-sub">Context to help decide if this is a real threat or normal work</div>
               <div class="meta-row">
                 <span class="meta-label">Ticket Received</span>
-                <span class="meta-val" id="inv-received">Today, 10:16 AM</span>
+                <span class="meta-val" id="inv-received">Today, 10:16 PM</span>
               </div>
               <div class="meta-row">
                 <span class="meta-label">Cloud Account</span>
@@ -886,5 +795,23 @@
               </div>
 
               <div class="action-stack">
-                <button class="btn btn-primary" onclick="openModal()">Fix This Issue →</button>
-                <button class="btn btn-outline" onclick="dismissAlert()">Safe Activity (Dismiss Alert)</button>
+                <button type="button" class="btn btn-primary" onclick="openModal()">Fix This Issue →</button>
+                <button type="button" class="btn btn-outline" onclick="dismissAlert()">Safe Activity (Dismiss Alert)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="remediationModal">
+    <div class="modal">
+      <div class="pm-note" style="margin-bottom:14px;">
+        <strong>Why We Designed It This Way — Step 3: Safe Fixes & Learning Loop</strong>
+        Engineers hesitate to click "auto-fix" if they don't know what it will change. Showing the exact command before running it builds trust, and asking why the alert happened helps stop false alarms in the future.
+      </div>
+
+      <div class="modal-header">
+        <h2 style="font-size:18
