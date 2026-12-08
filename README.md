@@ -1,81 +1,75 @@
-# Cloud Security Alert Triage Workflow — Product Case Study
+# CloudGuard: Making Security Alert Triage Fast & Easy to Understand
 
 **Author:** Sriya Panigrahi  
-**Role:** Product Management Trainee Assignment  
-**Selected Problem:** [2] Alert Triage Workflow — *Show how a security engineer might investigate and resolve a cloud security alert.*  
-**Live Interactive Wireframe Prototype (with PM Annotations):** [Launch Interactive Prototype](https://sriyapanigrahi78.github.io/alert-triage-workflow/)
+**Assignment:** Product Management Trainee — Option [2] Alert Triage Workflow  
+**Interactive Prototype (with Design Notes):** [Open Live Prototype](https://sriyapanigrahi78.github.io/alert-triage-workflow/)
 
-> *Tip for Reviewers: Click the **"Toggle PM Annotations"** button in the top-right navigation bar of the live prototype to view product design rationales across all 3 screens.*
-
----
-
-## 1. Problem Statement & User Persona
-
-### Problem Statement
-Cloud security tools generate thousands of alerts daily across multi-cloud environments (AWS, GCP, Azure). Because alerts are typically presented in flat, chronological lists without architectural or business context, security engineers suffer from severe **alert fatigue** and spend excessive time manually pivoting across cloud consoles, logs, and internal directories just to verify if an alert is real and identify who owns the affected resource.
-
-### Primary User Persona
-* **Name:** Rohan, Senior Cloud Security Engineer (On-Call Responder)
-* **Environment:** Manages security operations across 20+ cloud accounts (Production, Staging, Sandbox).
-* **Core Pain Points:**
-  1. **Low Signal-to-Noise Ratio:** Critical production threats look identical in a queue to low-risk sandbox misconfigurations.
-  2. **Heavy Context Switching:** Investigating a single IAM or network alert requires opening 4–5 separate tabs (CloudTrail logs, asset inventory, IAM console, Slack/Jira).
-  3. **High Mean Time to Remediate (MTTR):** Even after confirming a threat, locating the service owner or safely revoking permissions without breaking production slows down containment.
+> *Note for Reviewers: Yellow design notes are visible at the top of each screen in the live prototype to explain the product reasoning behind every layout decision.*
 
 ---
 
-## 2. Proposed Solution & 3-Screen User Flow
+## 1. The Problem & Who We Are Building For
 
-The proposed workflow transforms alert triage from a manual log-hunting exercise into a guided **Prioritize → Investigate → Contain** pipeline:
+### What Is Broken Today?
+Cloud security tools generate hundreds of alerts every day across AWS, Google Cloud, and Azure. Most tools show these alerts in a long, chronological list filled with technical jargon—without telling the user **whether live customer data is actually in danger** or **who owns the affected system**. As a result, engineers waste hours jumping between tools just to figure out which alerts are real emergencies and which ones are harmless test-server noise.
 
-| Screen | Focus | Key Capabilities |
+### Target User Persona
+* **Name:** Rohan, Cloud Security Engineer (On-Call Responder)
+* **Daily Reality:** Responsible for keeping 20+ cloud accounts safe (live customer apps, internal test servers, and developer sandboxes).
+* **Top 3 Frustrations:**
+  1. **Too Much Noise:** A harmless test-server warning looks just as urgent in a list as a hacker accessing live customer data.
+  2. **Constant Tab-Switching:** Checking a single alert requires opening 4–5 separate dashboards to trace what happened and look up which team owns the server.
+  3. **Fear of Breaking Live Apps:** Engineers hesitate to run quick fixes if they cannot see exactly what a fix will change beforehand.
+
+---
+
+## 2. How the Solution Works (3-Step Flow)
+
+Instead of forcing users to dig through raw logs, the workflow guides them through three simple steps: **Spot What Matters → Understand What Happened → Fix Safely**.
+
+| Step | Screen | How It Helps the User |
 | :--- | :--- | :--- |
-| **1. Smart Triage Queue** | **Prioritization** | Ranks alerts by a composite **Risk Score** (Severity + Production Tier + Public Exposure) rather than timestamp. Displays live SLA timers and blast-radius tags upfront. |
-| **2. Investigation Workspace** | **Root-Cause Context** | Split-screen view pairing a visual **Attack Path Graph** and correlated **CloudTrail Event Timeline** with asset ownership metadata and historical baseline checks. |
-| **3. Guided Remediation** | **Containment & Closure** | Provides one-click containment actions (with transparent AWS CLI previews), pre-filled Jira ticket delegation, and mandatory root-cause tagging to reduce future false positives. |
+| **1. Spot What Matters** | **Security Alert Inbox** | Ranks alerts by **real business impact** (whether live customer data is exposed) instead of timestamp, with clear deadlines and one-click filters. |
+| **2. Understand What Happened** | **Investigation View** | Shows a plain-English **step-by-step path** of how the issue occurred, an automatic activity timeline, and the responsible team—all on one screen. |
+| **3. Fix Safely** | **Fix & Close Modal** | Lets the user either block access immediately (showing the exact command first for transparency) or send a pre-filled task to the owning team. |
 
 ---
 
-## 3. Feature Prioritization (MoSCoW & Impact/Effort Reasoning)
+## 3. Feature Prioritization (What to Build First)
 
-To deliver maximum reduction in triage time within an MVP release, features were prioritized using **Impact on MTTR vs. Engineering Complexity**:
+To deliver the biggest time savings in Version 1 without overcomplicating the product, features were ranked by **User Time Saved vs. Engineering Effort**:
 
-* **Must-Have (P0 — MVP Core):**
-  * **Composite Risk Scoring & Environment Filtering:** Immediately separates `Production` + `Internet-Exposed` alerts from `Dev/Sandbox` noise (High Impact, Low-Medium Effort).
-  * **Unified Investigation Workspace (Logs + Asset Owner):** Surfaces correlated events and team ownership in one view to eliminate tab-switching (High Impact, Medium Effort).
-  * **One-Click Jira Delegation with Pre-Filled Context:** Lets security engineers hand off non-urgent fixes to developers without writing manual tickets (High Impact, Low Effort).
-* **Should-Have (P1 — Fast Follow):**
-  * **Visual Attack Path / Blast Radius Graph:** Helps engineers visually trace how a compromised resource connects to sensitive PII data stores (High Impact, High Effort).
-  * **Root-Cause Feedback Tags on Closure:** Captures structured data (`True Threat`, `Misconfiguration`, `False Positive`) to tune alert suppression rules over time (Medium Impact, Low Effort).
-* **Could-Have (P2 — Future Roadmap):**
-  * **Automated One-Click Containment Execution:** Directly revoking IAM sessions or quarantining instances from the UI requires strict RBAC approvals and rollback safeguards (High Impact, Very High Effort).
+* **Must-Have (Version 1 — Core MVP):**
+  * **Impact-Based Sorting & "Live Production" Filter:** Immediately separates customer-facing emergencies from test-server noise (High Impact, Low Effort).
+  * **All-in-One Investigation Screen:** Combines the activity timeline and team owner info in one view so users stop switching tabs (High Impact, Medium Effort).
+  * **One-Click Team Handoff (Jira Ticket):** Lets security engineers assign non-urgent fixes to the right product team with all context pre-filled (High Impact, Low Effort).
+* **Should-Have (Version 1.1 — Fast Follow):**
+  * **Visual Step-by-Step Path Diagram:** Helps users visually trace how an outside IP reached sensitive customer files (High Impact, High Effort).
+  * **"What Caused This?" Tag on Closure:** Captures simple feedback (`Real Threat`, `Setup Mistake`, `False Alarm`) to automatically quiet noisy alerts over time (Medium Impact, Low Effort).
+* **Could-Have (Future Roadmap):**
+  * **Fully Automated Containment:** Automatically blocking suspicious accounts without human approval once trust and rollback rules are established (High Impact, High Effort).
 
 ---
 
-## 4. Success Metrics (KPIs)
+## 4. How We Measure Success (KPIs)
 
-| Category | Metric | Target / Definition |
+| Goal | Metric | Target |
 | :--- | :--- | :--- |
-| **Efficiency (North Star)** | **Mean Time to Triage (MTTT)** | **35–40% reduction** in median time from alert generation to initial disposition (Confirm vs. Dismiss). |
-| **Efficiency** | **Mean Time to Remediate (MTTR)** | **25% reduction** in time to resolve `Critical` production alerts. |
-| **Adoption & UX** | **In-App Resolution Rate** | **>70%** of alerts triaged without engineers needing to open external AWS/GCP log consoles. |
-| **Quality** | **False Positive Suppression Rate** | **20% drop** in recurring noisy alerts over 60 days driven by closure root-cause tagging. |
+| **Faster Decisions** | **Average Time to Review an Alert** | Cut review time by **35–40%** by showing impact and ownership upfront. |
+| **Faster Protection** | **Time to Fix Critical Live Alerts** | Reduce fix time by **25%** for issues affecting customer data. |
+| **Less Tab-Switching** | **Alerts Resolved Inside the App** | **>70%** of alerts handled without opening external cloud log consoles. |
+| **Less Alert Fatigue** | **Drop in Repeat False Alarms** | **20% fewer** recurring false alarms over 60 days using closure feedback tags. |
 
 ---
 
-## 5. Bonus: Engineering & Development Action Items
+## 5. Bonus: Action Items for the Development Team
 
-To move this design into sprint planning with the engineering team, the following technical workstreams are required:
+To turn this prototype into a working product, engineering work breaks down into four clear tasks:
 
-1. **Data Ingestion & Normalization (Backend):**
-   * Build a unified alert schema mapping fields across AWS GuardDuty, GCP Security Command Center, and Azure Defender (`alert_id`, `account_env`, `resource_arn`, `severity`, `attack_vector`).
-   * Integrate with cloud tagging / CMDB APIs to auto-enrich every alert with `Owner_Team` and `Environment_Tier` (`Prod` vs. `Non-Prod`).
-2. **Risk Scoring Engine (Backend):**
-   * Implement a rule-based scoring service: `Base Severity + Public Exposure Weight (+25) + Production Environment Weight (+25) + Sensitive Data Tag (+20)`.
-3. **API Endpoints (Backend):**
-   * `GET /api/v1/alerts?env=prod&status=open&sort=risk_score_desc` — Paginated triage queue query.
-   * `GET /api/v1/alerts/{id}/context` — Fetches correlated audit events (last 2 hours) and adjacent resource relationships.
-   * `POST /api/v1/alerts/{id}/resolve` — Updates alert status, logs audit trail, and triggers optional Jira webhook.
-4. **Frontend & State Management (UI):**
-   * Build keyboard-navigable triage table (`J`/`K` to move between alerts, `Enter` to open investigation view) to support power-user workflows.
-   * Implement URL-persisted filter states so on-call engineers can share filtered queue links directly in incident Slack channels.
+1. **Unify Alert Data (Backend):** Connect AWS, GCP, and Azure alert feeds into one standard format and automatically attach the **System Type** (`Live` vs. `Test`) and **Responsible Team** from internal company tags.
+2. **Impact Scoring Rules (Backend):** Score each alert based on simple business rules: base severity + whether it is a live customer system + whether it is open to the public internet.
+3. **Core APIs (Backend):**
+   * `GET /alerts` — Loads the sorted alert list with filters (`live_only`, `unassigned`, `urgent`).
+   * `GET /alerts/{id}/details` — Pulls the recent activity timeline and connected resources for the investigation view.
+   * `POST /alerts/{id}/close` — Logs the fix action, saves the user's root-cause tag, and optionally creates a Jira ticket.
+4. **Fast, Accessible UI (Frontend):** Build keyboard shortcuts (`J`/`K` to move through alerts) and shareable filter links so on-call engineers can paste a filtered view directly into team chat during an incident.
