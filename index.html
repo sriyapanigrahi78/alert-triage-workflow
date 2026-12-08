@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CloudGuard — Simple Security Alert Triage</title>
+  <title>CloudGuard — Security Alert Triage</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -44,7 +44,7 @@
     .navbar {
       background: var(--nav-bg);
       color: #ffffff;
-      padding: 0 32px;
+      padding: 0 24px;
       height: 64px;
       display: flex;
       align-items: center;
@@ -53,6 +53,7 @@
       top: 0;
       z-index: 40;
       border-bottom: 1px solid #1f2937;
+      gap: 16px;
     }
 
     .brand {
@@ -61,6 +62,7 @@
       gap: 12px;
       font-size: 16px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .brand-badge {
@@ -72,15 +74,37 @@
       text-transform: uppercase;
     }
 
+    /* Real-Time Clock Pill */
+    .live-clock-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #e5e7eb;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+
     .nav-controls {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .step-indicator {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       font-size: 13px;
       color: #9ca3af;
     }
@@ -90,6 +114,7 @@
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.15s;
+      white-space: nowrap;
     }
 
     .step-pill.active {
@@ -102,30 +127,121 @@
       background: var(--note-bg);
       color: #713f12;
       border: 1px solid var(--note-border);
-      padding: 6px 14px;
+      padding: 6px 12px;
       border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* App Shell with Left Filter Sidebar */
+    .app-layout {
+      display: flex;
+      min-height: calc(100vh - 64px);
+    }
+
+    .sidebar {
+      width: 265px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .sidebar-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .reset-link {
+      font-size: 12.5px;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .filter-group {
+      margin-bottom: 18px;
+    }
+
+    .filter-group label {
+      display: block;
       font-size: 13px;
       font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .filter-select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13.5px;
+      background: #f8fafc;
+      color: var(--text-main);
       cursor: pointer;
     }
 
-    .container {
-      max-width: 1240px;
-      margin: 32px auto;
-      padding: 0 24px;
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
     }
 
-    /* Plain-English Design Note */
+    .sidebar-summary {
+      margin-top: 24px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 28px 32px;
+      max-width: 1320px;
+    }
+
+    @media (max-width: 960px) {
+      .app-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .step-indicator {
+        display: none;
+      }
+    }
+
+    /* Design Note Callout */
     .pm-note {
       display: none;
       background: var(--note-bg);
       border-left: 4px solid var(--note-border);
-      padding: 14px 18px;
+      padding: 13px 16px;
       border-radius: 6px;
       margin-bottom: 20px;
-      font-size: 14px;
+      font-size: 13.5px;
       color: #422006;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
     }
 
     body.show-notes .pm-note {
@@ -134,30 +250,30 @@
 
     .pm-note strong {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       color: #854d0e;
     }
 
-    /* Header & Filters */
+    /* Header & Quick Pills */
     .page-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
       gap: 16px;
     }
 
     .page-title h1 {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 700;
     }
 
     .page-title p {
-      font-size: 14.5px;
+      font-size: 14px;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -166,24 +282,24 @@
       padding: 9px 14px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      width: 280px;
-      font-size: 14px;
+      width: 270px;
+      font-size: 13.5px;
       background: var(--surface);
     }
 
     .filter-bar {
       display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 8px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
 
     .filter-pill {
-      padding: 7px 14px;
+      padding: 6px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--text-main);
       cursor: pointer;
@@ -200,7 +316,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      overflow: hidden;
+      overflow-x: auto;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
 
@@ -213,7 +329,7 @@
     th {
       background: #f1f5f9;
       padding: 12px 16px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -222,9 +338,9 @@
     }
 
     td {
-      padding: 16px;
+      padding: 15px 16px;
       border-bottom: 1px solid var(--border);
-      font-size: 14px;
+      font-size: 13.5px;
       vertical-align: middle;
     }
 
@@ -240,8 +356,9 @@
       display: inline-block;
       padding: 4px 10px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .badge-critical { background: var(--critical-bg); color: var(--critical-text); }
@@ -253,7 +370,7 @@
       display: inline-block;
       padding: 4px 10px;
       border-radius: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
       background: #fff7ed;
       color: #9a3412;
@@ -272,18 +389,19 @@
     }
 
     .alert-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
     .btn {
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 6px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
+      white-space: nowrap;
     }
 
     .btn-primary {
@@ -318,7 +436,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--primary);
       cursor: pointer;
@@ -329,14 +447,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       flex-wrap: wrap;
       gap: 16px;
     }
 
     .meta-controls {
       display: flex;
-      gap: 12px;
+      gap: 10px;
     }
 
     .select-box {
@@ -344,17 +462,17 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       background: var(--surface);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
     }
 
     .split-grid {
       display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 24px;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 22px;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 1100px) {
       .split-grid {
         grid-template-columns: 1fr;
       }
@@ -380,30 +498,29 @@
       margin-bottom: 16px;
     }
 
-    /* Step-by-step path */
     .attack-flow {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      padding: 8px 0;
+      padding: 6px 0;
     }
 
     .node {
       flex: 1;
-      min-width: 130px;
+      min-width: 120px;
       border: 1.5px solid #cbd5e1;
       background: #f8fafc;
       border-radius: 8px;
-      padding: 12px;
+      padding: 11px;
       text-align: center;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .node strong {
       display: block;
-      font-size: 11px;
+      font-size: 10.5px;
       text-transform: uppercase;
       color: var(--text-muted);
       margin-bottom: 4px;
@@ -418,10 +535,9 @@
     .arrow {
       font-weight: 700;
       color: var(--text-muted);
-      font-size: 18px;
+      font-size: 16px;
     }
 
-    /* Timeline */
     .timeline {
       border-left: 2px solid #cbd5e1;
       margin-left: 8px;
@@ -431,7 +547,7 @@
     .timeline-item {
       position: relative;
       margin-bottom: 14px;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .timeline-item:last-child {
@@ -451,7 +567,7 @@
 
     .time-stamp {
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
       margin-right: 8px;
     }
@@ -461,7 +577,7 @@
       justify-content: space-between;
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .meta-row:last-of-type {
@@ -568,7 +684,7 @@
       padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: 6px;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .modal-footer {
@@ -588,6 +704,13 @@
       <span class="brand-badge">CloudGuard</span>
       <span>Security Alert Inbox</span>
     </div>
+
+    <!-- Real-Time Date & Clock -->
+    <div class="live-clock-bar" title="Live system clock for ticket arrival tracking">
+      <span class="live-dot"></span>
+      <span id="liveDateTime">Loading live time...</span>
+    </div>
+
     <div class="nav-controls">
       <div class="step-indicator">
         <span class="step-pill active" id="pill-1" onclick="showScreen(1)">1. Alert List</span>
@@ -598,419 +721,170 @@
     </div>
   </nav>
 
-  <div class="container">
+  <div class="app-layout">
 
-    <!-- SCREEN 1 -->
-    <section id="screen-1" class="screen active">
-      <div class="pm-note">
-        <strong>Why We Designed It This Way — Step 1: Show Real Business Impact First</strong>
-        Most security dashboards dump hundreds of confusing alerts sorted by time. Here, we rank alerts by real-world impact—highlighting whether live customer data is exposed—so the engineer immediately knows what needs attention first.
+    <!-- LEFT FILTER SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Filter Alerts</span>
+        <button class="reset-link" onclick="resetSidebarFilters()">Reset All</button>
       </div>
 
-      <div class="page-header">
-        <div class="page-title">
-          <h1>Security Alerts to Review</h1>
-          <p>Sorted by business impact so critical live systems get fixed before test environments</p>
-        </div>
-        <input type="text" class="search-input" id="searchInput" placeholder="Search issue or account..." onkeyup="renderTable()" />
-      </div>
-
-      <div class="filter-bar">
-        <button class="filter-pill active" onclick="setFilter('all', this)">All Alerts (4)</button>
-        <button class="filter-pill" onclick="setFilter('prod', this)">Live Production Only (2)</button>
-        <button class="filter-pill" onclick="setFilter('unassigned', this)">Needs Owner (3)</button>
-        <button class="filter-pill" onclick="setFilter('sla', this)">Urgent Deadline (2)</button>
-      </div>
-
-      <div class="card">
-        <table>
-          <thead>
-            <tr>
-              <th>Urgency</th>
-              <th>What Happened & Where</th>
-              <th>What's at Risk</th>
-              <th>Time Left to Act</th>
-              <th>Assigned To</th>
-              <th>Next Step</th>
-            </tr>
-          </thead>
-          <tbody id="alertTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- SCREEN 2 -->
-    <section id="screen-2" class="screen">
-      <div class="pm-note">
-        <strong>Why We Designed It This Way — Step 2: Everything Needed on One Screen</strong>
-        Normally, checking one alert requires opening 4 or 5 different cloud tools to trace what happened and find out which team owns the server. Putting the visual path, plain-English timeline, and team owner side-by-side cuts investigation time in half.
-      </div>
-
-      <div class="back-link" onclick="showScreen(1)">← Back to Alert List</div>
-
-      <div class="inv-header">
-        <div>
-          <span class="badge badge-critical" id="inv-badge" style="margin-bottom:6px;">URGENT • CRITICAL</span>
-          <h1 id="inv-title" style="font-size:22px;">Unauthorized Admin Access from Outside IP</h1>
-        </div>
-        <div class="meta-controls">
-          <select class="select-box" id="inv-status">
-            <option>Status: Reviewing Now</option>
-            <option>Status: New</option>
-            <option>Status: Escalated</option>
-          </select>
-          <select class="select-box">
-            <option>Owner: Rohan (You)</option>
-            <option>Owner: Unassigned</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="split-grid">
-        <div>
-          <div class="panel">
-            <div class="panel-title">How the Attacker Reached Your Data</div>
-            <div class="panel-sub">Step-by-step path from outside entry point to sensitive files</div>
-            <div class="attack-flow" id="inv-graph"></div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-title">Activity Timeline (Plain-English Summary)</div>
-            <div class="panel-sub">Key actions detected automatically—no manual log search needed</div>
-            <div class="timeline" id="inv-timeline"></div>
-          </div>
-        </div>
-
-        <div>
-          <div class="panel">
-            <div class="panel-title">System & Team Details</div>
-            <div class="panel-sub">Context to help decide if this is a real threat or normal work</div>
-            <div class="meta-row">
-              <span class="meta-label">Cloud Account</span>
-              <span class="meta-val" id="inv-account">AWS-Prod-Core</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">System Type</span>
-              <span class="meta-val" id="inv-env">Live Customer System</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">Responsible Team</span>
-              <span class="meta-val" id="inv-owner">Payments Team</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-label">Is This Normal?</span>
-              <span class="meta-val" id="inv-baseline" style="color:#b91c1c;">No — Unknown IP address</span>
-            </div>
-
-            <div class="action-stack">
-              <button class="btn btn-primary" onclick="openModal()">Fix This Issue →</button>
-              <button class="btn btn-outline" onclick="dismissAlert()">Safe Activity (Dismiss Alert)</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </div>
-
-  <!-- SCREEN 3 -->
-  <div class="modal-backdrop" id="remediationModal">
-    <div class="modal">
-      <div class="pm-note" style="margin-bottom:14px;">
-        <strong>Why We Designed It This Way — Step 3: Safe Fixes & Learning Loop</strong>
-        Engineers hesitate to click "auto-fix" if they don't know what it will change. Showing the exact command before running it builds trust, and asking why the alert happened helps stop false alarms in the future.
-      </div>
-
-      <div class="modal-header">
-        <h2 style="font-size:18px;">Choose How to Fix & Close This Alert</h2>
-        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeModal()">✕</button>
-      </div>
-
-      <div style="font-size:13.5px; font-weight:700; margin-bottom:10px;">1. Pick a Recommended Action</div>
-
-      <div class="radio-card selected" id="card-a" onclick="selectPlaybook('a')">
-        <div class="radio-header">
-          <input type="radio" name="playbook" checked />
-          <span>Stop Access Immediately (Recommended for Urgent Threats)</span>
-        </div>
-        <p style="font-size:13px; color:var(--text-muted); margin-top:4px; margin-left:22px;">
-          Locks the compromised account session right away so no more data can be read. Exact command that will run:
-        </p>
-        <div class="cli-box" id="modal-cli">aws iam put-role-policy --role-name Admin-Exec --policy-name DenyAllSession</div>
-      </div>
-
-      <div class="radio-card" id="card-b" onclick="selectPlaybook('b')">
-        <div class="radio-header">
-          <input type="radio" name="playbook" />
-          <span>Send Fix Task to the Owning Team (Create Jira Ticket)</span>
-        </div>
-        <p style="font-size:13px; color:var(--text-muted); margin-top:4px; margin-left:22px;">
-          Automatically attaches the timeline and step-by-step fix instructions for the Payments Team.
-        </p>
-      </div>
-
-      <div class="form-group">
-        <label>2. What Caused This Alert? *</label>
-        <select id="rootCauseSelect">
-          <option>Real Security Threat — Access Blocked</option>
-          <option>Accidental Setup Mistake — Sent to Team to Fix</option>
-          <option>Normal Developer Work (False Alarm)</option>
+      <div class="filter-group">
+        <label for="providerFilter">Cloud Provider</label>
+        <select id="providerFilter" class="filter-select" onchange="applySidebarFilters()">
+          <option value="all">All Providers</option>
+          <option value="AWS">AWS (Amazon Web Services)</option>
+          <option value="GCP">GCP (Google Cloud)</option>
         </select>
       </div>
 
-      <div class="form-group">
-        <label>3. Quick Note for the Audit Log *</label>
-        <textarea rows="2" id="resolutionNotes">Blocked suspicious session immediately and messaged Payments Team on-call to reset server keys.</textarea>
+      <div class="filter-group">
+        <label for="envFilter">System Environment</label>
+        <select id="envFilter" class="filter-select" onchange="applySidebarFilters()">
+          <option value="all">All Environments</option>
+          <option value="prod">Live Production Only</option>
+          <option value="staging">Staging / Testing</option>
+          <option value="sandbox">Developer Sandbox</option>
+        </select>
       </div>
 
-      <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="resolveAlert()">Run Fix & Close Alert</button>
+      <div class="filter-group">
+        <label for="severityFilter">Urgency Level</label>
+        <select id="severityFilter" class="filter-select" onchange="applySidebarFilters()">
+          <option value="all">All Urgency Levels</option>
+          <option value="CRITICAL">Critical Only</option>
+          <option value="HIGH">High Only</option>
+          <option value="MEDIUM">Medium & Low</option>
+        </select>
       </div>
-    </div>
-  </div>
 
-  <script>
-    const alerts = [
-      {
-        id: 0,
-        score: "CRITICAL • 96/100",
-        badgeClass: "badge-critical",
-        title: "Unauthorized Admin Access from Outside IP",
-        sub: "Live Payments Account (AWS-Prod-Core)",
-        blast: "Customer Personal Data",
-        blastNeutral: false,
-        sla: "42 mins left",
-        slaRisk: true,
-        env: "prod",
-        assignee: "Unassigned",
-        status: "Open",
-        account: "AWS-Prod-Core",
-        envTier: "Live Customer System",
-        owner: "Payments Team",
-        baseline: "No — Unknown external IP",
-        cli: "aws iam put-role-policy --role-name Admin-Exec --policy-name DenyAllSession",
-        nodes: [
-          { label: "1. Outside Entry", val: "Unknown IP (185.22.x.x)", target: false },
-          { label: "2. Server Entered", val: "Web Server (web-prod-04)", target: false },
-          { label: "3. Permission Gained", val: "Full Admin Role", target: false },
-          { label: "4. Data Reached", val: "Customer PII Storage", target: true }
-        ],
-        events: [
-          { time: "10:14 AM", desc: "Someone logged into the web server from an unknown IP address (185.22.x.x)." },
-          { time: "10:15 AM", desc: "That session upgraded itself to full Administrator permissions." },
-          { time: "10:16 AM", desc: "Files were read from the customer personal data folder (customer-pii-prod)." }
-        ]
-      },
-      {
-        id: 1,
-        score: "HIGH • 88/100",
-        badgeClass: "badge-high",
-        title: "Database Backup Accidentally Made Public",
-        sub: "Live Orders Database (AWS-Prod-Data)",
-        blast: "Visible on Public Internet",
-        blastNeutral: false,
-        sla: "36 mins left",
-        slaRisk: true,
-        env: "prod",
-        assignee: "Unassigned",
-        status: "Open",
-        account: "AWS-Prod-Data",
-        envTier: "Live Customer System",
-        owner: "Core Data Team",
-        baseline: "No — Violates company privacy rule",
-        cli: "aws rds modify-db-snapshot-attribute --db-snapshot-identifier prod-snap-09 --attribute-name restore --values-to-remove all",
-        nodes: [
-          { label: "1. Automated Script", val: "Deploy Bot (ci-deploy)", target: false },
-          { label: "2. Setting Changed", val: "Backup Sharing = Public", target: false },
-          { label: "3. Risk", val: "Anyone on Internet Can Copy", target: true }
-        ],
-        events: [
-          { time: "09:50 AM", desc: "A daily backup of the live orders database was created." },
-          { time: "09:52 AM", desc: "Backup sharing permissions were accidentally set to 'Public'." }
-        ]
-      },
-      {
-        id: 2,
-        score: "MEDIUM • 74/100",
-        badgeClass: "badge-med",
-        title: "Master Admin Account Used in Test Environment",
-        sub: "Internal Testing Account (AWS-Staging)",
-        blast: "Test Data Only (No Customers)",
-        blastNeutral: true,
-        sla: "4 hours left",
-        slaRisk: false,
-        env: "staging",
-        assignee: "Rohan",
-        status: "Open",
-        account: "AWS-Staging",
-        envTier: "Internal Test System",
-        owner: "Platform Team",
-        baseline: "Likely safe — Logged in from office VPN",
-        cli: "aws iam create-virtual-mfa-device --virtual-mfa-device-name RootEnforce",
-        nodes: [
-          { label: "1. Location", val: "Office VPN (10.24.1.8)", target: false },
-          { label: "2. Account Used", val: "Master Admin Login", target: false },
-          { label: "3. Environment", val: "Staging Test Servers", target: false }
-        ],
-        events: [
-          { time: "09:30 AM", desc: "Master admin credentials were used to sign in from the office network." }
-        ]
-      },
-      {
-        id: 3,
-        score: "LOW • 62/100",
-        badgeClass: "badge-med",
-        title: "Open Network Port on Developer Sandbox",
-        sub: "Developer Sandbox (GCP-Sandbox-02)",
-        blast: "Isolated Test Machine",
-        blastNeutral: true,
-        sla: "24 hours left",
-        slaRisk: false,
-        env: "sandbox",
-        assignee: "Unassigned",
-        status: "Open",
-        account: "GCP-Sandbox-02",
-        envTier: "Developer Sandbox",
-        owner: "Analytics Team",
-        baseline: "Common during developer testing",
-        cli: "gcloud compute firewall-rules update allow-ssh --source-ranges=10.0.0.0/8",
-        nodes: [
-          { label: "1. Network Rule", val: "Open Port 22", target: false },
-          { label: "2. Machine", val: "Test Notebook VM", target: false }
-        ],
-        events: [
-          { time: "08:15 AM", desc: "A developer opened remote login access on a temporary test machine." }
-        ]
-      }
-    ];
+      <div class="filter-group">
+        <label for="teamFilter">Responsible Team</label>
+        <select id="teamFilter" class="filter-select" onchange="applySidebarFilters()">
+          <option value="all">All Teams</option>
+          <option value="Payments Team">Payments Team</option>
+          <option value="Core Data Team">Core Data Team</option>
+          <option value="Platform Team">Platform Team</option>
+          <option value="Analytics Team">Analytics Team</option>
+        </select>
+      </div>
 
-    let currentFilter = "all";
-    let activeAlertIndex = 0;
+      <div class="sidebar-summary" id="filterSummary">
+        Showing all 4 active alerts across your cloud accounts.
+      </div>
+    </aside>
 
-    function toggleNotes() {
-      document.body.classList.toggle("show-notes");
-    }
+    <!-- MAIN WORKSPACE -->
+    <main class="main-content">
 
-    function setFilter(filter, btn) {
-      currentFilter = filter;
-      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      renderTable();
-    }
-
-    function renderTable() {
-      const query = document.getElementById("searchInput").value.toLowerCase();
-      const tbody = document.getElementById("alertTableBody");
-      tbody.innerHTML = "";
-
-      const filtered = alerts.filter(a => {
-        const matchesSearch = a.title.toLowerCase().includes(query) || a.sub.toLowerCase().includes(query);
-        if (!matchesSearch) return false;
-        if (currentFilter === "prod") return a.env === "prod";
-        if (currentFilter === "unassigned") return a.assignee === "Unassigned";
-        if (currentFilter === "sla") return a.slaRisk;
-        return true;
-      });
-
-      filtered.forEach(a => {
-        const isResolved = a.status === "Resolved";
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><span class="badge ${isResolved ? 'badge-resolved' : a.badgeClass}">${isResolved ? '✓ FIXED' : a.score}</span></td>
-          <td>
-            <div class="alert-title">${a.title}</div>
-            <div class="alert-sub">${a.sub}</div>
-          </td>
-          <td><span class="impact-tag ${a.blastNeutral ? 'neutral' : ''}">${a.blast}</span></td>
-          <td style="font-size:13.5px; color:${a.slaRisk && !isResolved ? '#b91c1c' : '#475569'}; font-weight:${a.slaRisk ? '600' : '400'};">
-            ${isResolved ? 'Done' : a.sla}
-          </td>
-          <td style="font-size:13.5px;">${a.assignee}</td>
-          <td>
-            <button class="btn ${isResolved ? 'btn-outline' : 'btn-primary'}" onclick="openInvestigation(${a.id})">
-              ${isResolved ? 'View Summary' : 'Review →'}
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function showScreen(num) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(`screen-${num}`).classList.add("active");
-      document.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active"));
-      document.getElementById(`pill-${num}`).classList.add("active");
-      window.scrollTo(0, 0);
-    }
-
-    function openInvestigation(index) {
-      activeAlertIndex = index;
-      const a = alerts[index];
-      document.getElementById("inv-badge").textContent = a.status === "Resolved" ? "✓ FIXED" : a.score;
-      document.getElementById("inv-badge").className = `badge ${a.status === "Resolved" ? "badge-resolved" : a.badgeClass}`;
-      document.getElementById("inv-title").textContent = a.title;
-      document.getElementById("inv-account").textContent = a.account;
-      document.getElementById("inv-env").textContent = a.envTier;
-      document.getElementById("inv-owner").textContent = a.owner;
-      document.getElementById("inv-baseline").textContent = a.baseline;
-      document.getElementById("modal-cli").textContent = a.cli;
-
-      const graphHtml = a.nodes.map((n, i) => `
-        <div class="node ${n.target ? 'target' : ''}">
-          <strong>${n.label}</strong>
-          <div>${n.val}</div>
+      <!-- SCREEN 1 -->
+      <section id="screen-1" class="screen active">
+        <div class="pm-note">
+          <strong>Why We Designed It This Way — Step 1: Persistent Filters & Live Timestamp Tracking</strong>
+          Engineers and managers need a live clock to compare when tickets arrived against response deadlines, plus quick left-hand dropdowns to slice alerts by Cloud Provider, Environment, or Owning Team without losing context.
         </div>
-        ${i < a.nodes.length - 1 ? '<div class="arrow">→</div>' : ''}
-      `).join("");
-      document.getElementById("inv-graph").innerHTML = graphHtml;
 
-      const timelineHtml = a.events.map(e => `
-        <div class="timeline-item">
-          <span class="time-stamp">${e.time}</span>
-          <span>${e.desc}</span>
+        <div class="page-header">
+          <div class="page-title">
+            <h1>Security Alerts to Review</h1>
+            <p>Sorted by business impact so live customer systems get fixed first</p>
+          </div>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search issue or account..." onkeyup="renderTable()" />
         </div>
-      `).join("");
-      document.getElementById("inv-timeline").innerHTML = timelineHtml;
 
-      showScreen(2);
-    }
+        <div class="filter-bar">
+          <button class="filter-pill active" onclick="setQuickPill('all', this)">All Alerts</button>
+          <button class="filter-pill" onclick="setQuickPill('prod', this)">Live Production Only</button>
+          <button class="filter-pill" onclick="setQuickPill('unassigned', this)">Needs Owner</button>
+          <button class="filter-pill" onclick="setQuickPill('sla', this)">Urgent Deadline</button>
+        </div>
 
-    function openModal() {
-      document.getElementById("remediationModal").classList.add("open");
-      document.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active"));
-      document.getElementById("pill-3").classList.add("active");
-    }
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Urgency</th>
+                <th>What Happened & Where</th>
+                <th>Received</th>
+                <th>What's at Risk</th>
+                <th>Time Left</th>
+                <th>Assigned To</th>
+                <th>Next Step</th>
+              </tr>
+            </thead>
+            <tbody id="alertTableBody"></tbody>
+          </table>
+        </div>
+      </section>
 
-    function closeModal() {
-      document.getElementById("remediationModal").classList.remove("open");
-      document.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active"));
-      document.getElementById("pill-2").classList.add("active");
-    }
+      <!-- SCREEN 2 -->
+      <section id="screen-2" class="screen">
+        <div class="pm-note">
+          <strong>Why We Designed It This Way — Step 2: Everything Needed on One Screen</strong>
+          Normally, checking one alert requires opening 4 or 5 different cloud tools to trace what happened and find out which team owns the server. Putting the visual path, clean timeline, and team owner side-by-side cuts investigation time in half.
+        </div>
 
-    function selectPlaybook(choice) {
-      document.getElementById("card-a").classList.toggle("selected", choice === "a");
-      document.getElementById("card-b").classList.toggle("selected", choice === "b");
-      document.querySelectorAll('input[name="playbook"]')[choice === "a" ? 0 : 1].checked = true;
-    }
+        <div class="back-link" onclick="showScreen(1)">← Back to Alert List</div>
 
-    function resolveAlert() {
-      alerts[activeAlertIndex].status = "Resolved";
-      alerts[activeAlertIndex].assignee = "Rohan";
-      closeModal();
-      renderTable();
-      showScreen(1);
-    }
+        <div class="inv-header">
+          <div>
+            <span class="badge badge-critical" id="inv-badge" style="margin-bottom:6px;">CRITICAL • 96/100</span>
+            <h1 id="inv-title" style="font-size:22px;">Unauthorized Admin Access from Outside IP</h1>
+          </div>
+          <div class="meta-controls">
+            <select class="select-box" id="inv-status">
+              <option>Status: Reviewing Now</option>
+              <option>Status: New</option>
+              <option>Status: Escalated</option>
+            </select>
+            <select class="select-box">
+              <option>Owner: Rohan (You)</option>
+              <option>Owner: Unassigned</option>
+            </select>
+          </div>
+        </div>
 
-    function dismissAlert() {
-      alerts[activeAlertIndex].status = "Resolved";
-      alerts[activeAlertIndex].assignee = "Rohan";
-      renderTable();
-      showScreen(1);
-    }
+        <div class="split-grid">
+          <div>
+            <div class="panel">
+              <div class="panel-title">How the Attacker Reached Your Data</div>
+              <div class="panel-sub">Step-by-step path from outside entry point to sensitive files</div>
+              <div class="attack-flow" id="inv-graph"></div>
+            </div>
 
-    renderTable();
-  </script>
-</body>
-</html>
+            <div class="panel">
+              <div class="panel-title">Activity Timeline</div>
+              <div class="panel-sub">Key actions detected automatically—no manual log search needed</div>
+              <div class="timeline" id="inv-timeline"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-title">System & Team Details</div>
+              <div class="panel-sub">Context to help decide if this is a real threat or normal work</div>
+              <div class="meta-row">
+                <span class="meta-label">Ticket Received</span>
+                <span class="meta-val" id="inv-received">Today, 10:16 AM</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Cloud Account</span>
+                <span class="meta-val" id="inv-account">AWS-Prod-Core</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">System Type</span>
+                <span class="meta-val" id="inv-env">Live Customer System</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Responsible Team</span>
+                <span class="meta-val" id="inv-owner">Payments Team</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Is This Normal?</span>
+                <span class="meta-val" id="inv-baseline" style="color:#b91c1c;">No — Unknown external IP</span>
+              </div>
+
+              <div class="action-stack">
+                <button class="btn btn-primary" onclick="openModal()">Fix This Issue →</button>
+                <button class="btn btn-outline" onclick="dismissAlert()">Safe Activity (Dismiss Alert)</button>
